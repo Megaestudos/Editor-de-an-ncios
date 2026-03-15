@@ -1,198 +1,415 @@
-export default function AdEditorApp() {
-  const { useMemo, useState } = React;
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Copy, Sparkles, Target, Megaphone, Video, Image as ImageIcon, Layers3, CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 
-  const presets = {
-    instagram: {
-      objective: "Gerar cliques e mensagens",
-      cta: "Saiba mais",
-      structure: "Gancho + dor + promessa + prova + CTA",
-    },
-    facebook: {
-      objective: "Captar leads e conversões",
-      cta: "Quero conhecer",
-      structure: "Problema + solução + benefício + urgência + CTA",
-    },
-    whatsapp: {
-      objective: "Gerar conversa imediata",
-      cta: "Me chama agora",
-      structure: "Abertura direta + benefício + prova + CTA",
-    },
-    google: {
-      objective: "Captar intenção de compra",
-      cta: "Começar agora",
-      structure: "Palavra-chave + benefício + diferencial + CTA",
-    },
-  };
+const PLATFORM_PRESETS = {
+  instagram: {
+    name: "Instagram",
+    cta: "Saiba mais",
+    focus: "impacto visual e retenção rápida",
+    formatHint: "ideal para Reels, Stories e carrossel",
+  },
+  facebook: {
+    name: "Facebook",
+    cta: "Quero conhecer",
+    focus: "conversão com contexto e benefício claro",
+    formatHint: "ideal para feed, vídeo curto e remarketing",
+  },
+  whatsapp: {
+    name: "WhatsApp",
+    cta: "Me chama agora",
+    focus: "mensagem direta e resposta imediata",
+    formatHint: "ideal para lista, grupos e abordagem comercial",
+  },
+  google: {
+    name: "Google",
+    cta: "Começar agora",
+    focus: "captura de intenção de busca",
+    formatHint: "ideal para headlines objetivas e promessa direta",
+  },
+};
 
-  const hooks = [
-    "Pare de perder {resultado} por causa de {dor}",
-    "O jeito mais rápido de {resultado} sem {objeção}",
-    "Ainda {erro}? Então você precisa ver isso",
-    "{resultado} com mais clareza, velocidade e resultado",
-    "Quem quer {resultado} precisa corrigir isso hoje",
-  ];
+const FRAMEWORKS = {
+  aida: {
+    name: "AIDA",
+    description: "Atenção, Interesse, Desejo e Ação",
+    build: ({ hook, pain, result, differential, cta, urgency }) => ({
+      headline: hook,
+      subheadline: `Descubra como ${result} sem continuar ${pain}.`,
+      body: `Com ${differential}, sua mensagem prende atenção, desperta desejo e conduz a ação com clareza.`,
+      closing: `${urgency} ${cta}.`,
+    }),
+  },
+  pas: {
+    name: "PAS",
+    description: "Problema, Agitação e Solução",
+    build: ({ hook, pain, result, differential, cta, urgency }) => ({
+      headline: `Ainda ${pain}?`,
+      subheadline: `Isso custa tempo, energia e resultado para quem quer ${result}.`,
+      body: `A solução é uma oferta mais afiada: ${differential}, comunicação clara e direcionamento para decisão.`,
+      closing: `${urgency} ${cta}.`,
+    }),
+  },
+  bab: {
+    name: "Before-After-Bridge",
+    description: "Antes, Depois e Ponte",
+    build: ({ pain, result, differential, cta, urgency }) => ({
+      headline: `De ${pain} para ${result}`,
+      subheadline: `Visualize o antes e o depois com uma promessa mais concreta.`,
+      body: `A ponte é ${differential}, apresentada com linguagem premium, foco em transformação e chamada para ação certeira.`,
+      closing: `${urgency} ${cta}.`,
+    }),
+  },
+};
 
-  const proofs = [
-    "feito para quem quer resultado de verdade",
-    "estrutura pensada para conversão",
-    "mensagem direta, clara e persuasiva",
-    "ideal para transformar atenção em ação",
-    "criado para destacar valor em segundos",
-  ];
+const HOOK_TEMPLATES = [
+  "Pare de perder ${result} por causa de ${pain}",
+  "O jeito mais inteligente de ${result}",
+  "Quem quer ${result} precisa ver isso hoje",
+  "Você não precisa mais ${pain}",
+  "A virada que faltava para ${audience}",
+  "Seu próximo nível em ${result} começa aqui",
+];
 
-  const urgencyOptions = [
-    "Comece hoje",
-    "Não deixe para depois",
-    "Aproveite agora",
-    "Entre antes que seus concorrentes cheguem na frente",
-    "Teste agora e veja a diferença",
-  ];
+const URGENCY = [
+  "Comece hoje.",
+  "Aproveite agora.",
+  "Entre antes dos outros.",
+  "Não deixe isso para depois.",
+];
 
+const PROOFS = [
+  "estrutura pensada para conversão real",
+  "mensagem desenhada para atrair e fazer agir",
+  "clareza, posicionamento e impacto em segundos",
+  "copy criada para elevar valor percebido",
+];
+
+const TONE_RULES = {
+  direto: {
+    accent: "clareza, objetividade e pressão comercial",
+  },
+  premium: {
+    accent: "sofisticação, valor percebido e autoridade",
+  },
+  agressivo: {
+    accent: "ritmo forte, urgência e impacto imediato",
+  },
+  emocional: {
+    accent: "conexão, desejo e transformação pessoal",
+  },
+};
+
+export default function AdEditorPrime() {
   const [platform, setPlatform] = useState("instagram");
+  const [framework, setFramework] = useState("aida");
+  const [format, setFormat] = useState("video");
+  const [tone, setTone] = useState("premium");
   const [product, setProduct] = useState("PlenAula");
-  const [audience, setAudience] = useState("concurseiros que querem aprovação");
-  const [pain, setPain] = useState("estudar sem método e sem treino de prova");
-  const [result, setResult] = useState("evoluir mais rápido nos estudos");
-  const [differential, setDifferential] = useState("simulados, flashcards e treino focado");
-  const [offer, setOffer] = useState("conheça o app");
-  const [cta, setCta] = useState(presets.instagram.cta);
-  const [tone, setTone] = useState("Direto");
+  const [audience, setAudience] = useState("concurseiros que querem aprovação de verdade");
+  const [pain, setPain] = useState("estudar muito e continuar sem treino nível prova");
+  const [result, setResult] = useState("evoluir com mais estratégia e desempenho");
+  const [differential, setDifferential] = useState("simulados profissionais, flashcards inteligentes e estudo direto ao ponto");
+  const [offer, setOffer] = useState("conheça a plataforma que transforma estudo em preparo real");
+  const [cta, setCta] = useState(PLATFORM_PRESETS.instagram.cta);
+  const [proof, setProof] = useState("alunos precisam de treino, não só conteúdo solto");
+  const [obs, setObs] = useState("visual sofisticado, forte, moderno e com sensação de autoridade");
 
-  React.useEffect(() => {
-    setCta(presets[platform].cta);
-  }, [platform]);
+  const preset = PLATFORM_PRESETS[platform];
 
   const generated = useMemo(() => {
-    const hook = hooks[0]
-      .replaceAll("{resultado}", result)
-      .replaceAll("{dor}", pain)
-      .replaceAll("{objeção}", "complicar sua rotina")
-      .replaceAll("{erro}", pain);
+    const hookBase = HOOK_TEMPLATES.map((template) =>
+      template
+        .replaceAll("${result}", result)
+        .replaceAll("${pain}", pain)
+        .replaceAll("${audience}", audience)
+    );
 
-    const proof = proofs[2];
-    const urgency = urgencyOptions[platform === "whatsapp" ? 0 : 2];
+    const urgency = URGENCY[platform === "google" ? 1 : 2];
+    const proofLine = PROOFS[tone === "premium" ? 3 : tone === "agressivo" ? 1 : 2];
+    const selectedHook = hookBase[0];
 
-    const primary = `${hook}. ${product} ajuda ${audience} a ${result} com ${differential}. ${proof}. ${offer}. ${cta}.`;
+    const structured = FRAMEWORKS[framework].build({
+      hook: selectedHook,
+      pain,
+      result,
+      differential,
+      cta,
+      urgency,
+    });
 
-    const short = `${product}: ${result} com ${differential}. ${cta}.`;
+    const toneAccent = TONE_RULES[tone].accent;
 
-    const emotional = `Você não precisa continuar ${pain}. Com ${product}, fica mais fácil ${result}. ${differential} para quem quer sair do improviso e começar a ter consistência. ${urgency}. ${cta}.`;
+    const mainCopy = `${structured.headline}. ${product} foi criado para ${audience} que querem ${result}. Com ${differential}, sua oferta ganha ${toneAccent}. ${proof}. ${proofLine}. ${offer}. ${structured.closing}`;
 
-    const structured = {
-      headline: hook,
-      subheadline: `${product} ajuda ${audience} a ${result}.`,
-      body: `Com ${differential}, a mensagem fica clara: menos enrolação, mais avanço real. ${proof}.`,
-      closing: `${urgency}. ${cta}.`,
+    const shortCopy = `${product}: ${result} com ${differential}. ${cta}.`;
+
+    const carousel = [
+      `Slide 1: ${selectedHook}`,
+      `Slide 2: O problema é ${pain}.`,
+      `Slide 3: Com ${product}, você tem ${differential}.`,
+      `Slide 4: Resultado: ${result}.`,
+      `Slide 5: ${offer}. ${cta}.`,
+    ];
+
+    const videoScript = [
+      `Cena 1 (0-3s): mostrar a dor — ${pain}. Texto forte na tela: "${selectedHook}".`,
+      `Cena 2 (3-6s): apresentar o contraste com promessa de ${result}.`,
+      `Cena 3 (6-10s): destacar ${differential}.`,
+      `Cena 4 (10-14s): reforçar prova — ${proof}.`,
+      `Cena 5 (14-18s): fechamento premium com ${offer}. CTA: ${cta}.`,
+    ];
+
+    const headlines = hookBase.map((h, i) => `${i + 1}. ${h}`);
+
+    const primaryKeywords = [product, result, pain, differential, audience];
+
+    return {
+      structured,
+      mainCopy,
+      shortCopy,
+      carousel,
+      videoScript,
+      headlines,
+      urgency,
+      proofLine,
+      primaryKeywords,
+      creativeBrief: `Criativo para ${preset.name}, focado em ${preset.focus}, com estilo ${tone} e formato ${format}. Direção: ${obs}.`,
     };
+  }, [platform, framework, format, tone, product, audience, pain, result, differential, offer, cta, proof, obs, preset.name, preset.focus]);
 
-    return { primary, short, emotional, structured };
-  }, [product, audience, pain, result, differential, offer, cta, platform]);
+  function copyText(text) {
+    navigator.clipboard.writeText(Array.isArray(text) ? text.join("\n") : text);
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-7">
-          <div className="mb-6">
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Editor de anúncios de alta conversão</h1>
-            <p className="text-slate-600 mt-2 text-sm md:text-base">
-              Monte ganchos, promessas e chamadas para ação com estrutura pensada para vender mais.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-            {Object.keys(presets).map((key) => (
-              <button
-                key={key}
-                onClick={() => setPlatform(key)}
-                className={`rounded-2xl px-3 py-3 text-sm font-medium border transition ${
-                  platform === key
-                    ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
-                }`}
-              >
-                {key.charAt(0).toUpperCase() + key.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Produto ou serviço" value={product} onChange={setProduct} />
-            <Field label="Público-alvo" value={audience} onChange={setAudience} />
-            <Field label="Dor principal" value={pain} onChange={setPain} />
-            <Field label="Resultado prometido" value={result} onChange={setResult} />
-            <Field label="Diferencial" value={differential} onChange={setDifferential} />
-            <Field label="Oferta" value={offer} onChange={setOffer} />
-            <Field label="CTA" value={cta} onChange={setCta} />
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#1e293b,_#020617_55%)] text-white p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-xl p-6 md:p-8 shadow-2xl"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
             <div>
-              <label className="block text-sm font-medium mb-2">Tom</label>
-              <select
-                value={tone}
-                onChange={(e) => setTone(e.target.value)}
-                className="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
-              >
-                <option>Direto</option>
-                <option>Emocional</option>
-                <option>Premium</option>
-                <option>Agressivo</option>
-              </select>
+              <div className="flex items-center gap-2 mb-3">
+                <Badge className="bg-white/10 hover:bg-white/10 text-white border border-white/10">Prime</Badge>
+                <Badge className="bg-emerald-500/15 text-emerald-300 border border-emerald-400/20">Alta conversão</Badge>
+              </div>
+              <h1 className="text-3xl md:text-5xl font-bold tracking-tight">Editor de anúncios nível prime</h1>
+              <p className="text-slate-300 mt-3 max-w-3xl text-sm md:text-base">
+                Construa anúncios com posicionamento forte, estrutura profissional, variações de copy e direção criativa pronta para vender mais.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Metric icon={<Target className="w-4 h-4" />} label="Framework" value={FRAMEWORKS[framework].name} />
+              <Metric icon={<Megaphone className="w-4 h-4" />} label="Plataforma" value={preset.name} />
+              <Metric icon={<Sparkles className="w-4 h-4" />} label="Tom" value={tone} />
+              <Metric icon={format === "video" ? <Video className="w-4 h-4" /> : format === "carrossel" ? <Layers3 className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />} label="Formato" value={format} />
             </div>
           </div>
+        </motion.div>
 
-          <div className="mt-6 bg-slate-50 rounded-2xl p-4 border border-slate-200">
-            <p className="text-sm font-semibold mb-1">Estrutura recomendada</p>
-            <p className="text-sm text-slate-700">{presets[platform].structure}</p>
-            <p className="text-sm text-slate-500 mt-2">Objetivo: {presets[platform].objective}</p>
+        <div className="grid grid-cols-1 xl:grid-cols-[1.12fr_0.88fr] gap-6">
+          <Card className="bg-white/95 text-slate-900 rounded-[28px] border-0 shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-2xl">Painel estratégico</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {Object.entries(PLATFORM_PRESETS).map(([key, item]) => (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      setPlatform(key);
+                      setCta(item.cta);
+                    }}
+                    className={`rounded-2xl px-4 py-3 text-sm font-semibold transition border ${
+                      platform === key ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-200 hover:border-slate-400"
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Picker label="Framework" value={framework} onValueChange={setFramework} options={Object.entries(FRAMEWORKS).map(([k, v]) => ({ value: k, label: v.name }))} />
+                <Picker label="Formato" value={format} onValueChange={setFormat} options={[{ value: "video", label: "Vídeo" }, { value: "imagem", label: "Imagem" }, { value: "carrossel", label: "Carrossel" }]} />
+                <Picker label="Tom" value={tone} onValueChange={setTone} options={[{ value: "premium", label: "Premium" }, { value: "direto", label: "Direto" }, { value: "emocional", label: "Emocional" }, { value: "agressivo", label: "Agressivo" }]} />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField label="Produto / Marca" value={product} onChange={setProduct} />
+                <FormField label="Público-alvo" value={audience} onChange={setAudience} />
+                <FormField label="Dor principal" value={pain} onChange={setPain} />
+                <FormField label="Resultado desejado" value={result} onChange={setResult} />
+                <FormField label="Diferencial" value={differential} onChange={setDifferential} />
+                <FormField label="Oferta" value={offer} onChange={setOffer} />
+                <FormField label="CTA" value={cta} onChange={setCta} />
+                <FormField label="Prova / insight" value={proof} onChange={setProof} />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold">Direção criativa</label>
+                <Textarea value={obs} onChange={(e) => setObs(e.target.value)} className="min-h-[96px] rounded-2xl" />
+              </div>
+
+              <div className="rounded-3xl bg-slate-950 text-white p-5">
+                <div className="flex items-center justify-between gap-4 mb-3">
+                  <div>
+                    <p className="text-sm text-slate-400">Resumo da estratégia</p>
+                    <p className="text-lg font-semibold">{preset.name} · {FRAMEWORKS[framework].name}</p>
+                  </div>
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                </div>
+                <p className="text-sm text-slate-300">Foco: {preset.focus}.</p>
+                <p className="text-sm text-slate-300">Formato ideal: {preset.formatHint}.</p>
+                <p className="text-sm text-slate-300">Linguagem: {TONE_RULES[tone].accent}.</p>
+                <p className="text-sm text-slate-300 mt-2">{generated.creativeBrief}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-6">
+            <OutputCard title="Copy principal" content={generated.mainCopy} onCopy={() => copyText(generated.mainCopy)} />
+            <OutputCard title="Versão curta" content={generated.shortCopy} onCopy={() => copyText(generated.shortCopy)} />
+
+            <Card className="bg-white/95 text-slate-900 rounded-[28px] border-0 shadow-2xl">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-xl">Estrutura pronta</CardTitle>
+                <Button variant="outline" className="rounded-2xl" onClick={() => copyText(Object.values(generated.structured).join("\n"))}>
+                  <Copy className="w-4 h-4 mr-2" /> Copiar
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <StructuredBlock label="Headline" text={generated.structured.headline} />
+                <StructuredBlock label="Subheadline" text={generated.structured.subheadline} />
+                <StructuredBlock label="Corpo" text={generated.structured.body} />
+                <StructuredBlock label="Fechamento" text={generated.structured.closing} />
+              </CardContent>
+            </Card>
           </div>
         </div>
 
-        <div className="space-y-5">
-          <Card title="Anúncio principal" content={generated.primary} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <Card title="Versão curta" content={generated.short} />
-            <Card title="Versão emocional" content={generated.emotional} />
-          </div>
-          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-6">
-            <h2 className="text-xl font-bold mb-4">Montagem em blocos</h2>
-            <div className="space-y-3 text-sm md:text-base">
-              <Block label="Headline" text={generated.structured.headline} />
-              <Block label="Subheadline" text={generated.structured.subheadline} />
-              <Block label="Corpo" text={generated.structured.body} />
-              <Block label="Fechamento" text={generated.structured.closing} />
-            </div>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <ListCard title="Variações de headline" items={generated.headlines} />
+          <ListCard title="Roteiro de vídeo" items={generated.videoScript} />
+          <ListCard title="Estrutura de carrossel" items={generated.carousel} />
         </div>
+
+        <Card className="bg-white/95 text-slate-900 rounded-[28px] border-0 shadow-2xl">
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
+            <div>
+              <CardTitle className="text-2xl">Palavras-chave e posicionamento</CardTitle>
+              <p className="text-sm text-slate-500 mt-1">Elementos que precisam aparecer com consistência no criativo.</p>
+            </div>
+            <Button variant="outline" className="rounded-2xl" onClick={() => copyText(generated.primaryKeywords.join(" | "))}>
+              <Copy className="w-4 h-4 mr-2" /> Copiar base
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-3">
+              {generated.primaryKeywords.map((item) => (
+                <span key={item} className="px-4 py-2 rounded-full bg-slate-100 border border-slate-200 text-sm font-medium">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
 
-function Field({ label, value, onChange }) {
+function Metric({ icon, label, value }) {
   return (
-    <div>
-      <label className="block text-sm font-medium mb-2">{label}</label>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
-      />
+    <div className="rounded-2xl bg-white/5 border border-white/10 p-3 min-w-[120px]">
+      <div className="flex items-center gap-2 text-slate-300 text-xs uppercase tracking-wide">
+        {icon}
+        <span>{label}</span>
+      </div>
+      <p className="mt-2 font-semibold text-white capitalize">{value}</p>
     </div>
   );
 }
 
-function Card({ title, content }) {
+function Picker({ label, value, onValueChange, options }) {
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-6">
-      <h2 className="text-xl font-bold mb-3">{title}</h2>
-      <p className="text-slate-700 leading-7 whitespace-pre-wrap">{content}</p>
+    <div className="space-y-2">
+      <label className="text-sm font-semibold">{label}</label>
+      <Select value={value} onValueChange={onValueChange}>
+        <SelectTrigger className="rounded-2xl">
+          <SelectValue placeholder={`Selecione ${label.toLowerCase()}`} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
 
-function Block({ label, text }) {
+function FormField({ label, value, onChange }) {
   return (
-    <div className="rounded-2xl border border-slate-200 p-4 bg-slate-50">
-      <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">{label}</p>
-      <p className="text-slate-800">{text}</p>
+    <div className="space-y-2">
+      <label className="text-sm font-semibold">{label}</label>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} className="rounded-2xl" />
     </div>
+  );
+}
+
+function OutputCard({ title, content, onCopy }) {
+  return (
+    <Card className="bg-white/95 text-slate-900 rounded-[28px] border-0 shadow-2xl">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
+        <CardTitle className="text-xl">{title}</CardTitle>
+        <Button variant="outline" className="rounded-2xl" onClick={onCopy}>
+          <Copy className="w-4 h-4 mr-2" /> Copiar
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <p className="leading-7 text-slate-700 whitespace-pre-wrap">{content}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function StructuredBlock({ label, text }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <p className="text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">{label}</p>
+      <p className="text-slate-800 leading-7">{text}</p>
+    </div>
+  );
+}
+
+function ListCard({ title, items }) {
+  return (
+    <Card className="bg-white/95 text-slate-900 rounded-[28px] border-0 shadow-2xl h-full">
+      <CardHeader>
+        <CardTitle className="text-xl">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-3">
+          {items.map((item) => (
+            <div key={item} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-700 leading-7">
+              {item}
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
