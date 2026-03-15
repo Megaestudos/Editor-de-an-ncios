@@ -1,0 +1,198 @@
+export default function AdEditorApp() {
+  const { useMemo, useState } = React;
+
+  const presets = {
+    instagram: {
+      objective: "Gerar cliques e mensagens",
+      cta: "Saiba mais",
+      structure: "Gancho + dor + promessa + prova + CTA",
+    },
+    facebook: {
+      objective: "Captar leads e conversões",
+      cta: "Quero conhecer",
+      structure: "Problema + solução + benefício + urgência + CTA",
+    },
+    whatsapp: {
+      objective: "Gerar conversa imediata",
+      cta: "Me chama agora",
+      structure: "Abertura direta + benefício + prova + CTA",
+    },
+    google: {
+      objective: "Captar intenção de compra",
+      cta: "Começar agora",
+      structure: "Palavra-chave + benefício + diferencial + CTA",
+    },
+  };
+
+  const hooks = [
+    "Pare de perder {resultado} por causa de {dor}",
+    "O jeito mais rápido de {resultado} sem {objeção}",
+    "Ainda {erro}? Então você precisa ver isso",
+    "{resultado} com mais clareza, velocidade e resultado",
+    "Quem quer {resultado} precisa corrigir isso hoje",
+  ];
+
+  const proofs = [
+    "feito para quem quer resultado de verdade",
+    "estrutura pensada para conversão",
+    "mensagem direta, clara e persuasiva",
+    "ideal para transformar atenção em ação",
+    "criado para destacar valor em segundos",
+  ];
+
+  const urgencyOptions = [
+    "Comece hoje",
+    "Não deixe para depois",
+    "Aproveite agora",
+    "Entre antes que seus concorrentes cheguem na frente",
+    "Teste agora e veja a diferença",
+  ];
+
+  const [platform, setPlatform] = useState("instagram");
+  const [product, setProduct] = useState("PlenAula");
+  const [audience, setAudience] = useState("concurseiros que querem aprovação");
+  const [pain, setPain] = useState("estudar sem método e sem treino de prova");
+  const [result, setResult] = useState("evoluir mais rápido nos estudos");
+  const [differential, setDifferential] = useState("simulados, flashcards e treino focado");
+  const [offer, setOffer] = useState("conheça o app");
+  const [cta, setCta] = useState(presets.instagram.cta);
+  const [tone, setTone] = useState("Direto");
+
+  React.useEffect(() => {
+    setCta(presets[platform].cta);
+  }, [platform]);
+
+  const generated = useMemo(() => {
+    const hook = hooks[0]
+      .replaceAll("{resultado}", result)
+      .replaceAll("{dor}", pain)
+      .replaceAll("{objeção}", "complicar sua rotina")
+      .replaceAll("{erro}", pain);
+
+    const proof = proofs[2];
+    const urgency = urgencyOptions[platform === "whatsapp" ? 0 : 2];
+
+    const primary = `${hook}. ${product} ajuda ${audience} a ${result} com ${differential}. ${proof}. ${offer}. ${cta}.`;
+
+    const short = `${product}: ${result} com ${differential}. ${cta}.`;
+
+    const emotional = `Você não precisa continuar ${pain}. Com ${product}, fica mais fácil ${result}. ${differential} para quem quer sair do improviso e começar a ter consistência. ${urgency}. ${cta}.`;
+
+    const structured = {
+      headline: hook,
+      subheadline: `${product} ajuda ${audience} a ${result}.`,
+      body: `Com ${differential}, a mensagem fica clara: menos enrolação, mais avanço real. ${proof}.`,
+      closing: `${urgency}. ${cta}.`,
+    };
+
+    return { primary, short, emotional, structured };
+  }, [product, audience, pain, result, differential, offer, cta, platform]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-7">
+          <div className="mb-6">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Editor de anúncios de alta conversão</h1>
+            <p className="text-slate-600 mt-2 text-sm md:text-base">
+              Monte ganchos, promessas e chamadas para ação com estrutura pensada para vender mais.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+            {Object.keys(presets).map((key) => (
+              <button
+                key={key}
+                onClick={() => setPlatform(key)}
+                className={`rounded-2xl px-3 py-3 text-sm font-medium border transition ${
+                  platform === key
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                }`}
+              >
+                {key.charAt(0).toUpperCase() + key.slice(1)}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Produto ou serviço" value={product} onChange={setProduct} />
+            <Field label="Público-alvo" value={audience} onChange={setAudience} />
+            <Field label="Dor principal" value={pain} onChange={setPain} />
+            <Field label="Resultado prometido" value={result} onChange={setResult} />
+            <Field label="Diferencial" value={differential} onChange={setDifferential} />
+            <Field label="Oferta" value={offer} onChange={setOffer} />
+            <Field label="CTA" value={cta} onChange={setCta} />
+            <div>
+              <label className="block text-sm font-medium mb-2">Tom</label>
+              <select
+                value={tone}
+                onChange={(e) => setTone(e.target.value)}
+                className="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
+              >
+                <option>Direto</option>
+                <option>Emocional</option>
+                <option>Premium</option>
+                <option>Agressivo</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="mt-6 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <p className="text-sm font-semibold mb-1">Estrutura recomendada</p>
+            <p className="text-sm text-slate-700">{presets[platform].structure}</p>
+            <p className="text-sm text-slate-500 mt-2">Objetivo: {presets[platform].objective}</p>
+          </div>
+        </div>
+
+        <div className="space-y-5">
+          <Card title="Anúncio principal" content={generated.primary} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Card title="Versão curta" content={generated.short} />
+            <Card title="Versão emocional" content={generated.emotional} />
+          </div>
+          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-6">
+            <h2 className="text-xl font-bold mb-4">Montagem em blocos</h2>
+            <div className="space-y-3 text-sm md:text-base">
+              <Block label="Headline" text={generated.structured.headline} />
+              <Block label="Subheadline" text={generated.structured.subheadline} />
+              <Block label="Corpo" text={generated.structured.body} />
+              <Block label="Fechamento" text={generated.structured.closing} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium mb-2">{label}</label>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-slate-400"
+      />
+    </div>
+  );
+}
+
+function Card({ title, content }) {
+  return (
+    <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-6">
+      <h2 className="text-xl font-bold mb-3">{title}</h2>
+      <p className="text-slate-700 leading-7 whitespace-pre-wrap">{content}</p>
+    </div>
+  );
+}
+
+function Block({ label, text }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 p-4 bg-slate-50">
+      <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">{label}</p>
+      <p className="text-slate-800">{text}</p>
+    </div>
+  );
+}
